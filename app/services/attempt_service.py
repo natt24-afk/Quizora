@@ -234,8 +234,15 @@ class AttemptService:
         items, total = await self.repository.get_by_user_id(user_id=user_id, skip=skip, limit=size)
         total_pages = math.ceil(total / size) if size > 0 else 0
 
+        res_items = []
+        for a in items:
+            summary = AttemptSummaryResponse.model_validate(a)
+            if a.quiz:
+                summary.quiz_title = a.quiz.title
+            res_items.append(summary)
+
         return PaginatedResponse[AttemptSummaryResponse](
-            items=[AttemptSummaryResponse.model_validate(a) for a in items],
+            items=res_items,
             total=total,
             page=page,
             size=size,

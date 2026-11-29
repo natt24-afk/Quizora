@@ -44,6 +44,7 @@ class UserRepository:
             username=data.username,
             email=data.email,
             full_name=data.full_name,
+            school_id=data.school_id,
             hashed_password=hashed_password,
             role=data.role,
             is_active=True,

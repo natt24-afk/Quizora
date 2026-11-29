@@ -9,6 +9,7 @@ class UserBase(BaseModel):
     username: str = Field(..., min_length=3, max_length=50, description="Unique username")
     email: EmailStr = Field(..., description="Unique email address")
     full_name: str = Field(..., min_length=1, max_length=100)
+    school_id: Optional[str] = Field(None, max_length=50, description="Student ID or Teacher ID")
     role: UserRole = Field(default=UserRole.STUDENT, description="User role: admin, teacher, or student")
 
 
@@ -18,6 +19,7 @@ class UserCreate(UserBase):
 
 class UserUpdate(BaseModel):
     full_name: Optional[str] = Field(None, min_length=1, max_length=100)
+    school_id: Optional[str] = Field(None, max_length=50)
     email: Optional[EmailStr] = None
     password: Optional[str] = Field(None, min_length=6, max_length=128)
     role: Optional[UserRole] = None

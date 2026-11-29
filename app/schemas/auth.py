@@ -30,6 +30,7 @@ class UserRegisterRequest(BaseModel):
     username: str = Field(..., min_length=3, max_length=50)
     email: EmailStr
     full_name: str = Field(..., min_length=1, max_length=100)
+    school_id: Optional[str] = Field(None, max_length=50, description="Student ID or Teacher ID")
     password: str = Field(..., min_length=6, max_length=128)
     role: UserRole = Field(default=UserRole.STUDENT, description="admin, teacher, or student")
 

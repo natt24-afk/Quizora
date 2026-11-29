@@ -39,6 +39,7 @@ class AuthService:
             username=data.username,
             email=data.email,
             full_name=data.full_name,
+            school_id=data.school_id,
             password=data.password,
             role=data.role,
         )

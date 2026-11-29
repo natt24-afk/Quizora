@@ -147,7 +147,12 @@ def test_quiz_participation_and_auto_grading():
         "/api/v1/categories/",
         json={"name": "Science Exam", "description": "Physics and Chemistry"},
     )
-    cat_id = cat_res.json().get("id") or 1
+    if cat_res.status_code == 201:
+        cat_id = cat_res.json()["id"]
+    else:
+        # Category already exists from prior run, fetch it
+        cat_list = client.get("/api/v1/categories/?search=Science+Exam")
+        cat_id = cat_list.json()["items"][0]["id"]
 
     # Create published Quiz with 50% passing score
     quiz_res = client.post(

@@ -47,6 +47,7 @@ class AttemptRepository:
 
         result = await self.db.execute(
             select(QuizAttempt)
+            .options(selectinload(QuizAttempt.quiz))
             .where(QuizAttempt.user_id == user_id)
             .order_by(QuizAttempt.started_at.desc())
             .offset(skip)

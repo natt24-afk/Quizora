@@ -90,5 +90,6 @@ class AttemptSummaryResponse(BaseModel):
     status: AttemptStatus
     started_at: datetime
     completed_at: Optional[datetime]
+    quiz_title: Optional[str] = None
 
     model_config = ConfigDict(from_attributes=True)

@@ -40,6 +40,7 @@ class QuestionUpdate(BaseModel):
     question_type: Optional[str] = None
     points: Optional[float] = Field(None, ge=0.5, le=100.0)
     order_num: Optional[int] = Field(None, ge=1)
+    choices: Optional[List[ChoiceCreate]] = None
 
 
 class QuestionResponse(QuestionBase):

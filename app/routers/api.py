@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 from app.schemas.common import MessageResponse
-from app.routers import auth, categories, quizzes, users, questions, attempts
+from app.routers import auth, categories, quizzes, users, questions, attempts, teacher
 
 # Central API Router with API versioning prefix
 api_router = APIRouter(prefix="/api/v1")
@@ -28,3 +28,4 @@ api_router.include_router(users.router)
 api_router.include_router(quizzes.router)
 api_router.include_router(questions.router)
 api_router.include_router(attempts.router)
+api_router.include_router(teacher.router)

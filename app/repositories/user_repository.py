@@ -1,5 +1,5 @@
 from typing import List, Optional
-from sqlalchemy import select, func
+from sqlalchemy import select, func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.user import User, UserRole
@@ -23,7 +23,11 @@ class UserRepository:
         return result.scalars().first()
 
     async def get_all(
-        self, skip: int = 0, limit: int = 20, role: Optional[UserRole] = None
+        self,
+        skip: int = 0,
+        limit: int = 20,
+        role: Optional[UserRole] = None,
+        search: Optional[str] = None,
     ) -> tuple[List[User], int]:
         query = select(User)
         count_query = select(func.count(User.id))
@@ -31,6 +35,15 @@ class UserRepository:
         if role:
             query = query.where(User.role == role)
             count_query = count_query.where(User.role == role)
+
+        if search:
+            search_filter = or_(
+                User.full_name.ilike(f"%{search}%"),
+                User.email.ilike(f"%{search}%"),
+                User.username.ilike(f"%{search}%"),
+            )
+            query = query.where(search_filter)
+            count_query = count_query.where(search_filter)
 
         total_result = await self.db.execute(count_query)
         total = total_result.scalar() or 0

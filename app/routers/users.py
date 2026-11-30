@@ -32,9 +32,10 @@ async def list_users(
     page: int = Query(1, ge=1, description="Page number"),
     size: int = Query(20, ge=1, le=100, description="Items per page"),
     role: Optional[UserRole] = Query(None, description="Filter by role (admin, teacher, student)"),
+    search: Optional[str] = Query(None, description="Search by name, email, or username"),
 ):
     service = UserService(db)
-    return await service.get_users(page=page, size=size, role=role)
+    return await service.get_users(page=page, size=size, role=role, search=search)
 
 
 @router.get(

@@ -45,11 +45,17 @@ class UserService:
         return user
 
     async def get_users(
-        self, page: int = 1, size: int = 20, role: Optional[UserRole] = None
+        self,
+        page: int = 1,
+        size: int = 20,
+        role: Optional[UserRole] = None,
+        search: Optional[str] = None,
     ) -> PaginatedResponse[UserResponse]:
-        """List users with pagination and optional role filtering."""
+        """List users with pagination, optional role filtering, and search."""
         skip = (page - 1) * size
-        items, total = await self.repository.get_all(skip=skip, limit=size, role=role)
+        items, total = await self.repository.get_all(
+            skip=skip, limit=size, role=role, search=search
+        )
         total_pages = math.ceil(total / size) if size > 0 else 0
 
         return PaginatedResponse[UserResponse](

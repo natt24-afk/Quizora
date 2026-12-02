@@ -36,6 +36,21 @@ class AttemptRepository:
         )
         return result.scalars().first()
 
+    async def get_completed_attempt(
+        self, user_id: int, quiz_id: int
+    ) -> Optional[QuizAttempt]:
+        """Return existing COMPLETED attempt for this student and quiz if any."""
+        result = await self.db.execute(
+            select(QuizAttempt)
+            .where(
+                QuizAttempt.user_id == user_id,
+                QuizAttempt.quiz_id == quiz_id,
+                QuizAttempt.status == AttemptStatus.COMPLETED,
+            )
+            .order_by(QuizAttempt.id.desc())
+        )
+        return result.scalars().first()
+
     async def get_by_user_id(
         self, user_id: int, skip: int = 0, limit: int = 20
     ) -> tuple[List[QuizAttempt], int]:

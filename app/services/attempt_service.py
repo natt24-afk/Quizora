@@ -51,6 +51,16 @@ class AttemptService:
                 detail="This quiz is not currently available for attempts.",
             )
 
+        # 2b. Prevent retaking an already-completed quiz
+        completed = await self.repository.get_completed_attempt(
+            user_id=data.user_id, quiz_id=data.quiz_id
+        )
+        if completed:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="You have already completed this quiz. Each quiz can only be taken once.",
+            )
+
         # 3. Retrieve questions
         questions = await self.question_repo.get_by_quiz_id(data.quiz_id)
         if not questions:
@@ -105,11 +115,16 @@ class AttemptService:
                 detail=f"Attempt with ID {attempt_id} not found.",
             )
 
-        # 2. Prevent double submission
+        # 2. Prevent double submission or duplicate completed attempt
         if attempt.status != AttemptStatus.IN_PROGRESS:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="This quiz attempt has already been submitted and completed.",
+            )
+        if await self.repository.get_completed_attempt(attempt.user_id, attempt.quiz_id):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="You have already completed this quiz and cannot submit again.",
             )
 
         # 3. Fetch Quiz and true Question/Choice data

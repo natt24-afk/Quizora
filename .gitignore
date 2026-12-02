@@ -8,3 +8,5 @@ __pycache__/
 .idea/
 *.log
 AGENTS.md
+docs
+postman

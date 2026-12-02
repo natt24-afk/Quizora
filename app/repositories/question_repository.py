@@ -55,6 +55,7 @@ class QuestionRepository:
         return await self.get_by_id(question.id)
 
     async def update(self, question: Question, data: QuestionUpdate) -> Question:
+        q_id = question.id
         update_data = data.model_dump(exclude_unset=True)
         choices_data = update_data.pop("choices", None)
         for key, value in update_data.items():
@@ -64,16 +65,18 @@ class QuestionRepository:
             # Delete existing choices and replace with updated ones
             for old_choice in list(question.choices):
                 await self.db.delete(old_choice)
+            await self.db.flush()
             for c in choices_data:
                 new_c = Choice(
-                    question_id=question.id,
+                    question_id=q_id,
                     choice_text=c["choice_text"],
                     is_correct=c["is_correct"],
                 )
                 self.db.add(new_c)
 
         await self.db.commit()
-        return await self.get_by_id(question.id)
+        self.db.expire_all()
+        return await self.get_by_id(q_id)
 
     async def delete(self, question: Question) -> None:
         """Cascade deletes choices automatically."""
